@@ -24,8 +24,48 @@ def check_board_status(board,player):
 
 
 def best_move(board):
-    available = [i for i, spot in enumerate(board) if spot == " "]
-    move = random.choice(available)
+    best_score = float('-inf')
+    move = None
+    for i in range(9):
+        if board[i] == " ":
+            board[i] = "o"
+            score = minimax(board, 0, False)
+            board[i] = " "
+            if score > best_score:
+                best_score = score
+                move = i
     return move
 
 
+def minimax(board,depth,isMaximizing):
+    if isMaximizing:
+        if check_board_status(board,"o") == "win":
+            return 10 - depth
+        elif check_board_status(board,"x") == "win":
+            return depth - 10
+        elif check_board_status(board,"o") == "draw":
+            return 0
+
+        best_score = float('-inf')
+        for i in range(9):
+            if board[i] == " ":
+                board[i] = "o"
+                score = minimax(board, depth + 1, False)
+                board[i] = " "
+                best_score = max(score, best_score)
+        return best_score
+    else:
+        if check_board_status(board,"o") == "win":
+            return 10 - depth
+        elif check_board_status(board,"x") == "win":
+            return depth - 10
+        elif check_board_status(board,"o") == "draw":
+            return 0
+        best_score = float('inf')
+        for i in range(9):
+            if board[i] == " ":
+                board[i] = "x"
+                score = minimax(board, depth + 1, True)
+                board[i] = " "
+                best_score = min(score, best_score)
+        return best_score
