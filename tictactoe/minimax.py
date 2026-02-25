@@ -69,3 +69,7 @@ def minimax(board,depth,isMaximizing):
                 board[i] = " "
                 best_score = min(score, best_score)
         return best_score
+    
+
+board = ['1','2',' ','3']
+print("".join(board ))
