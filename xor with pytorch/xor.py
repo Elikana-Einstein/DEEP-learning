@@ -1,5 +1,6 @@
 import torch
 import torch.nn as nn
+import torch.optim as optim
 
 # Inputs
 X = torch.tensor([
@@ -17,18 +18,19 @@ class XORNet(nn.Module):
         super(XORNet, self).__init__()
         self.hidden = nn.Linear(2, 2)  # hidden layer with 2 neurons
         self.output = nn.Linear(2, 1)   # output layer with 1 neuron
+        self.sigmoid =nn.Sigmoid()
     
     def forward(self, x):
-        x = torch.relu(self.hidden(x))  # apply ReLU activation to hidden layer
-        x = self.output(x)  # output layer (no activation, will apply sigmoid in loss)
+        x = self.sigmoid(self.hidden(x))  # apply sigmoid activation to hidden layer
+        x = self.sigmoid(self.output(x))  # output layer (no activation, will apply sigmoid in loss)
         return x
     
 
 model = XORNet()
-criterion = nn.BCEWithLogitsLoss()  # binary cross-entropy loss with logit  s
-optimizer = torch.optim.SGD(model.parameters(), lr=0.1)
+criterion = nn.BCELoss()  # binary cross-entropy loss with logit  s
+optimizer = optim.Adam(model.parameters(), lr=0.1)
 
-for epoch in range(10000):
+for epoch in range(50000):
     optimizer.zero_grad()  # zero the parameter gradients
     outputs = model(X)  # get the model's predictions
     loss = criterion(outputs, y)  # calculate the loss

@@ -12,78 +12,23 @@ class Episode:
 alpha = 0.8        # Learning rate
 gamma = 0.95       # Discount factor
 epsilon = 0.1      # 10% chance to explore randomly
-episodes = 20   # Number of episodes to train
+episodes = 2000   # Number of episodes to train
 
 Q ={}
 
 
 
-win = False
-player = 'x'
-for i in range(episodes):
-    win = False
-    board = [" " for _ in range(9)]
-    agent = Episode()
-    mini_max = Episode()
-    state_str = "".join(board)
-    while not win:
-        if player == 'x':
-            available = [i for i, spot in enumerate(board) if spot == " "]
-
-            if random.random() < epsilon:
-                move = random.choice(available)
-            else:
-                move = available
-                best_score = -float('inf')
-                for m in available:
-                    score = Q.get((state_str,m),0)
-                    if score > best_score:
-                        best_score = score
-                        move =m
-
-            agent.states.append("".join(board))
-            board[move] = player
-            agent.actions.append(move)
-            res = check_board_status(board,player)
-            if res == 'win':
-                agent.rewards = 1
-                mini_max.rewards = -1
-                win = True
-            if res == 'draw':
-                agent.rewards =0.5
-                mini_max.rewards =0.5
-                win = True
-            else:
-                player = 'o'
-            
-        if player == 'o':
-            move = best_move(board)
-            mini_max.states.append("".join(board))
-            board[move] = player
-            mini_max.actions.append(move)
-            res = check_board_status(board,player)
-            if res == 'win':
-                mini_max.rewards = 1
-                agent.rewards = -1
-                win = True
-            if res == 'draw':
-                mini_max.rewards =0.5
-                agent.rewards =0.5
-                win = True
-            else:
-                player = 'x'
     
-    import random
-from minimax import best_move, check_board_status
+
 
 # ... (Episode class and hyperparameters remain the same)
 
 Q = {} # Using (state, action) tuples as keys
 
 for i in range(episodes):
-    print(i)
     board = [" " for _ in range(9)]
     agent = Episode()
+    agent1 = Episode()
     win = False
     player = 'x' # Agent starts as 'x'
     
@@ -116,21 +61,50 @@ for i in range(episodes):
             
             if res in ['win', 'draw']:
                 agent.rewards = 1 if res == 'win' else 0.5
+                agent.rewards = 1 if res == 'win' else 0.5
                 win = True
             else:
                 player = 'o' # Switch to Minimax
 
         else: # Minimax Player ('o')
-            move = best_move(board)
-            if move is not None:
-                board[move] = 'o'
+            available = [idx for idx, spot in enumerate(board) if spot == " "]
+            if not available: break
+
+            # Epsilon-Greedy Logic
+            if random.random() < epsilon:
+                move = random.choice(available)
+            else:
+                # Find best move from Q table, default to 0 if unknown
+                # We check all available moves and pick the one with max Q
+                move = available[0]
+                max_val = -float('inf')
+                for m in available:
+                    val = Q.get((state_str, m), 0)
+                    if val > max_val:
+                        max_val = val
+                        move = m
+
+            agent1.states.append(state_str)
+            agent1.actions.append(move)
             
-            res = check_board_status(board, 'o')
+            board[move] = 'x'
+            res = check_board_status(board, 'x')
+            
             if res in ['win', 'draw']:
                 agent.rewards = -1 if res == 'win' else 0.5
                 win = True
             else:
-                player = 'x'
+                player = 'o' # Switch to Minimax
+            #move = best_move(board)
+            #if move is not None:
+            #    board[move] = 'o'
+            #
+            #res = check_board_status(board, 'o')
+            #if res in ['win', 'draw']:
+            #    agent.rewards = -1 if res == 'win' else 0.5
+            #    win = True
+            #else:
+            #    player = 'x'
 
        # --- IMPROVED Q-LEARNING UPDATE ---
     for t in reversed(range(len(agent.states))):
@@ -157,4 +131,5 @@ for i in range(episodes):
 
         # Update Q-value
         Q[key] += alpha * (target - Q[key])
-print(Q)
+    
+
