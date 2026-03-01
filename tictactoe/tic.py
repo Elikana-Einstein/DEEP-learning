@@ -55,31 +55,7 @@ class Board:
                 pygame.quit()
                 exit()
             
-            if event.type == pygame.KEYDOWN:
-                if event.key == pygame.K_o and self.turn:
-                    #old_state = tuple(self.board)
-                    #move = ai_move(self.board)
-                    #res = self.place_move(move,-1)
-                    #new_state= tuple(self.board)
-                    #self.agent1.append([old_state,0])
-                    #self.agent1.append([new_state,res[2]])
-                    #if res[1]:
-                    #    self.agent2[-1][1]=-res[2]
-#
-                    #self.turn = False
-                    pass
-                if event.key == pygame.K_x and not self.turn:
-                    #old_state = tuple(self.board)
-                    #move = ai_move(self.board)
-                    #res = self.place_move(move,1)
-                    #new_state= tuple(self.board)
-                    #self.agent2.append([old_state,0])
-                    #self.agent2.append([new_state,res[2]])
-                    #if res[1]:
-                    #    self.agent1[-1][1]=-res[2]
-#
-                    #self.turn = True
-                    pass
+            
                 
         if self.done:
             self.board = [0 for _ in range(9)]

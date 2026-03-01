@@ -3,14 +3,14 @@ EPSILON = 1.0
 EPSILON_MIN = 0.01
 EPSILON_DECAY = 0.995
 BATCH_SIZE = 64
-MEMORY_SIZE = 100_000
+MEMORY_SIZE = 100
 TARGET_UPDATE = 20
 
-epoch = 1
+epoch = 1000
 import random
 from tic import Board
 brd = Board()
-from ai import ai_move,train
+from ai import ai_move,train_ai
 
 bucket =[]
 
@@ -26,7 +26,7 @@ for _ in range(epoch):
         if agent == -1:
             old_state = tuple(brd.board)
 
-            if random.random() < EPSILON:
+            if random.random() > EPSILON:
                 move = ai_move(brd.board)
             else:
                 move = random.choice([i for i,spot in enumerate(brd.board) if spot == 0])
@@ -48,7 +48,6 @@ for _ in range(epoch):
                 move = ai_move(rev)
             else:
                 move = random.choice([i for i,spot in enumerate(brd.board) if spot == 0])
-            res = brd.place_move(move,-1)
             res = brd.place_move(move,1)
             rev = [-1 *brd.board[i] for i in range(9)]
 
@@ -66,7 +65,7 @@ for _ in range(epoch):
     
     for epic in reversed(agent1):
         epic[1]=a1_reward
-        a1_reward *=0.245
+        a1_reward *=0.9
         bucket.append(epic)
     
     a2_reward = agent2[-1][1]
@@ -78,8 +77,14 @@ for _ in range(epoch):
 
 
     if len(bucket)> MEMORY_SIZE:
-
-        pass
+            batch = random.sample(bucket,MEMORY_SIZE)
+            train_ai(batch)
+    
+    if EPSILON > EPSILON_MIN:
+        EPSILON *= 0.9
+    else:
+        EPSILON=1.0
+        
 
 
 
